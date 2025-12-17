@@ -22,6 +22,9 @@ const ProductCard: React.FC<ProductCardProps> = ({
     onToggleCompare(product);
   };
 
+  // Use provided location or default to Addis Ababa
+  const displayLocation = product.location || 'Addis Ababa';
+
   return (
     <div 
       className={`group bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col h-full cursor-pointer ${isSoldOut ? 'opacity-90' : ''}`} 
@@ -85,12 +88,10 @@ const ProductCard: React.FC<ProductCardProps> = ({
                     <span className="text-xs text-slate-600 ml-1 font-bold">{product.rating}</span>
                     <span className="text-xs text-slate-400 ml-1">({product.reviews})</span>
                 </div>
-                {product.location && (
-                    <div className="flex items-center text-xs text-slate-400">
-                        <MapPin className="w-3 h-3 mr-1" />
-                        <span className="truncate max-w-[80px]">{product.location.split(',')[0]}</span>
-                    </div>
-                )}
+                <div className="flex items-center text-xs text-slate-400">
+                    <MapPin className="w-3 h-3 mr-1" />
+                    <span className="truncate max-w-[80px]">{displayLocation.split(',')[0]}</span>
+                </div>
              </div>
         </div>
       </div>

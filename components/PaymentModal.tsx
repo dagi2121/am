@@ -11,6 +11,30 @@ interface PaymentModalProps {
 
 type PaymentMethod = 'telebirr' | 'chapa' | 'arifpay';
 
+// Payment Logos Components
+const TelebirrLogo = () => (
+  <svg viewBox="0 0 120 40" className="h-8">
+    <rect x="0" y="0" width="40" height="40" rx="8" fill="#40A9FF"/>
+    <path d="M12 20h16M20 12v16" stroke="white" strokeWidth="4" strokeLinecap="round"/>
+    <text x="50" y="28" fontFamily="sans-serif" fontWeight="bold" fontSize="20" fill="#2D3748">telebirr</text>
+  </svg>
+);
+
+const ChapaLogo = () => (
+  <svg viewBox="0 0 120 40" className="h-8">
+    <circle cx="20" cy="20" r="16" fill="#00C853" />
+    <path d="M14 20l4 4l8 -8" stroke="white" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+    <text x="50" y="28" fontFamily="sans-serif" fontWeight="bold" fontSize="20" fill="#2D3748">Chapa</text>
+  </svg>
+);
+
+const ArifPayLogo = () => (
+  <svg viewBox="0 0 120 40" className="h-8">
+    <path d="M20 4L4 36h32L20 4z" fill="#1E88E5"/>
+    <text x="50" y="28" fontFamily="sans-serif" fontWeight="bold" fontSize="20" fill="#2D3748">ArifPay</text>
+  </svg>
+);
+
 const PaymentModal: React.FC<PaymentModalProps> = ({
   isOpen,
   onClose,
@@ -162,13 +186,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                  className="w-full bg-white border border-slate-200 p-4 rounded-xl flex items-center justify-between hover:border-[#40A9FF] hover:shadow-md transition-all group"
                >
                   <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-lg bg-[#E6F7FF] flex items-center justify-center text-[#40A9FF] group-hover:scale-110 transition-transform">
-                          <Smartphone className="w-6 h-6" />
-                      </div>
-                      <div className="text-left">
-                          <span className="block font-bold text-slate-800">Telebirr</span>
-                          <span className="text-xs text-slate-500">Mobile Money</span>
-                      </div>
+                      <TelebirrLogo />
                   </div>
                   <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-[#40A9FF]" />
                </button>
@@ -178,13 +196,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                  className="w-full bg-white border border-slate-200 p-4 rounded-xl flex items-center justify-between hover:border-[#00C853] hover:shadow-md transition-all group"
                >
                   <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-lg bg-[#E6FFFA] flex items-center justify-center text-[#00C853] group-hover:scale-110 transition-transform">
-                          <CreditCard className="w-6 h-6" />
-                      </div>
-                      <div className="text-left">
-                          <span className="block font-bold text-slate-800">Chapa</span>
-                          <span className="text-xs text-slate-500">Credit / Debit Cards</span>
-                      </div>
+                      <ChapaLogo />
                   </div>
                   <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-[#00C853]" />
                </button>
@@ -194,13 +206,7 @@ const PaymentModal: React.FC<PaymentModalProps> = ({
                  className="w-full bg-white border border-slate-200 p-4 rounded-xl flex items-center justify-between hover:border-[#1E88E5] hover:shadow-md transition-all group"
                >
                   <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-lg bg-[#E3F2FD] flex items-center justify-center text-[#1E88E5] group-hover:scale-110 transition-transform">
-                          <Wallet className="w-6 h-6" />
-                      </div>
-                      <div className="text-left">
-                          <span className="block font-bold text-slate-800">ArifPay</span>
-                          <span className="text-xs text-slate-500">Wallet & Banking</span>
-                      </div>
+                      <ArifPayLogo />
                   </div>
                   <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-[#1E88E5]" />
                </button>

@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { 
   LayoutDashboard, 
@@ -17,9 +18,13 @@ import {
   X,
   Store,
   Mail,
-  Phone
+  Phone,
+  MessageSquare,
+  Clock,
+  User
 } from 'lucide-react';
-import { Product } from '../types';
+import { Product, DirectMessage } from '../types';
+import { MessagesDB } from '../services/db';
 
 interface SellerDashboardProps {
   sellerName: string;
@@ -62,10 +67,28 @@ const SellerDashboard: React.FC<SellerDashboardProps> = ({
     image: ''
   });
 
+  // Messages State
+  const [messages, setMessages] = useState<DirectMessage[]>([]);
+  const [isLoadingMessages, setIsLoadingMessages] = useState(false);
+
   // Sync local state with prop
   useEffect(() => {
     setNameInput(sellerName);
   }, [sellerName]);
+
+  // Load messages when tab is active
+  useEffect(() => {
+    if (activeTab === 'messages') {
+        const loadMessages = async () => {
+            setIsLoadingMessages(true);
+            const msgs = await MessagesDB.getSellerMessages(sellerId);
+            // Sort by newest
+            setMessages(msgs.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()));
+            setIsLoadingMessages(false);
+        };
+        loadMessages();
+    }
+  }, [activeTab, sellerId]);
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
@@ -106,6 +129,11 @@ const SellerDashboard: React.FC<SellerDashboardProps> = ({
 
     onUpdateProduct(updated);
     setEditingProduct(null);
+  };
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   };
 
   // Filter products for this seller
@@ -150,6 +178,18 @@ const SellerDashboard: React.FC<SellerDashboardProps> = ({
           >
             <Package className="w-5 h-5" />
             <span>My Products</span>
+          </button>
+
+          <button 
+            onClick={() => setActiveTab('messages')}
+            className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 ${
+              activeTab === 'messages' 
+                ? 'bg-orange-600 text-white shadow-lg shadow-orange-600/20 font-bold' 
+                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'
+            }`}
+          >
+            <MessageSquare className="w-5 h-5" />
+            <span>Messages</span>
           </button>
 
           <button 
@@ -208,6 +248,7 @@ const SellerDashboard: React.FC<SellerDashboardProps> = ({
               {activeTab === 'overview' && 'Seller Dashboard'}
               {activeTab === 'products' && 'Product Manager'}
               {activeTab === 'settings' && 'Store Settings'}
+              {activeTab === 'messages' && 'Inbox'}
               {activeTab === 'orders' && 'Order Management'}
               {activeTab === 'analytics' && 'Performance Analytics'}
             </h1>
@@ -221,6 +262,59 @@ const SellerDashboard: React.FC<SellerDashboardProps> = ({
             Add New Listing
           </button>
         </header>
+
+        {activeTab === 'messages' && (
+             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500 min-h-[500px]">
+                <div className="p-6 border-b border-slate-100 bg-slate-50/50">
+                    <h3 className="font-bold text-lg text-slate-900">Customer Messages</h3>
+                </div>
+                
+                {isLoadingMessages ? (
+                    <div className="p-12 text-center">
+                        <Loader2 className="w-8 h-8 text-orange-500 animate-spin mx-auto mb-2" />
+                        <p className="text-slate-500">Loading inbox...</p>
+                    </div>
+                ) : messages.length === 0 ? (
+                    <div className="p-20 text-center flex flex-col items-center justify-center">
+                        <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-4 text-slate-400">
+                             <MessageSquare className="w-8 h-8" />
+                        </div>
+                        <h4 className="text-lg font-bold text-slate-900">No messages yet</h4>
+                        <p className="text-slate-500">When customers contact you, messages will appear here.</p>
+                    </div>
+                ) : (
+                    <div className="divide-y divide-slate-100">
+                        {messages.map((msg) => (
+                            <div key={msg.id} className="p-6 hover:bg-slate-50 transition-colors cursor-pointer group">
+                                <div className="flex justify-between items-start mb-2">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-10 h-10 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold">
+                                            {msg.buyerName.charAt(0).toUpperCase()}
+                                        </div>
+                                        <div>
+                                            <h4 className="font-bold text-slate-900 text-sm">{msg.buyerName}</h4>
+                                            <p className="text-xs text-slate-500">{msg.buyerContact}</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center text-xs text-slate-400 gap-1">
+                                        <Clock className="w-3 h-3" />
+                                        {formatDate(msg.timestamp)}
+                                    </div>
+                                </div>
+                                
+                                <div className="ml-13 pl-13">
+                                    <div className="flex items-center gap-2 mb-2 p-2 bg-slate-50 rounded-lg border border-slate-100 w-fit">
+                                        <img src={msg.productImage} alt="" className="w-8 h-8 rounded object-cover" />
+                                        <span className="text-xs font-bold text-slate-700">Ref: {msg.productName}</span>
+                                    </div>
+                                    <p className="text-slate-600 text-sm leading-relaxed">{msg.content}</p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+             </div>
+        )}
 
         {activeTab === 'overview' && (
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">

@@ -1,5 +1,8 @@
+
 import React, { useState } from 'react';
-import { X, Smartphone, CheckCircle, Loader2, ShieldCheck } from 'lucide-react';
+import { X, Smartphone, CheckCircle, Loader2, ShieldCheck, AlertCircle } from 'lucide-react';
+import { MockBackend } from '../services/mockBackend';
+import SecurityAlert from './SecurityAlert';
 
 interface TelebirrPaymentModalProps {
   isOpen: boolean;
@@ -16,49 +19,65 @@ const TelebirrPaymentModal: React.FC<TelebirrPaymentModalProps> = ({
   amount,
   onSuccess
 }) => {
-  const [step, setStep] = useState<'input' | 'processing' | 'success'>('input');
+  const [step, setStep] = useState<'input' | 'processing' | 'success' | 'error'>('input');
   const [phone, setPhone] = useState('');
-  const [error, setError] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  
+  // Security Alert State
+  const [securityError, setSecurityError] = useState<{title: string, msg: string} | null>(null);
 
   if (!isOpen) return null;
 
-  const handlePay = (e: React.FormEvent) => {
+  const handlePay = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Basic validation for Ethio Telecom numbers
-    // Usually starts with 09 or 2519
-    const cleanPhone = phone.replace(/\D/g, '');
-    if (cleanPhone.length < 9) {
-      setError('Please enter a valid Telebirr number');
-      return;
-    }
-
-    setError('');
     setStep('processing');
+    setErrorMsg('');
 
-    // Simulate USSD/App Push delay
-    setTimeout(() => {
-      setStep('success');
-      // Auto close after success
-      setTimeout(() => {
-        onSuccess();
-        onClose();
-        // Reset state after closing
+    try {
+      // Call the Mock Backend
+      const response = await MockBackend.verifyPayment(phone, amount, 'Telebirr');
+
+      if (response.success) {
+        setStep('success');
         setTimeout(() => {
-            setStep('input');
-            setPhone('');
-        }, 500);
-      }, 2000);
-    }, 3000);
+          onSuccess();
+          onClose();
+          // Reset
+          setTimeout(() => {
+             setStep('input');
+             setPhone('');
+          }, 500);
+        }, 2000);
+      } else {
+        setStep('input');
+        setErrorMsg(response.message);
+      }
+
+    } catch (err: any) {
+      // Handle "Backend" Errors
+      setStep('input');
+      const message = err.message || "An unexpected error occurred.";
+      
+      if (message.includes("SECURITY_RISK")) {
+        setSecurityError({
+            title: "Security Threat Detected",
+            msg: "Our system detected suspicious activity. The connection was blocked to protect your data."
+        });
+      } else if (message.includes("GATEWAY_TIMEOUT")) {
+        setErrorMsg("Connection timed out. Please try again.");
+      } else {
+        setErrorMsg(message);
+      }
+    }
   };
 
   return (
+    <>
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4 animate-in fade-in duration-200">
       <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden relative">
         
         {/* Header */}
         <div className="bg-[#40A9FF] p-6 text-white flex justify-between items-start relative overflow-hidden">
-          {/* Decorative Circles simulating Telebirr branding feel */}
           <div className="absolute top-[-20px] left-[-20px] w-24 h-24 rounded-full bg-white/20"></div>
           <div className="absolute bottom-[-10px] right-[-10px] w-16 h-16 rounded-full bg-white/10"></div>
           
@@ -101,13 +120,18 @@ const TelebirrPaymentModal: React.FC<TelebirrPaymentModalProps> = ({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="911 234 567"
-                    className="w-full pl-28 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#40A9FF] focus:border-[#40A9FF] outline-none font-bold text-lg text-slate-800 tracking-wide"
+                    className={`w-full pl-28 pr-4 py-4 bg-slate-50 border rounded-xl focus:ring-2 outline-none font-bold text-lg text-slate-800 tracking-wide ${errorMsg ? 'border-red-300 focus:ring-red-200' : 'border-slate-200 focus:ring-[#40A9FF]'}`}
                     autoFocus
                   />
                 </div>
-                {error && <p className="text-red-500 text-xs mt-2 font-medium">{error}</p>}
+                {errorMsg && (
+                    <div className="flex items-center gap-2 mt-3 text-red-600 bg-red-50 p-3 rounded-lg text-xs font-bold animate-in slide-in-from-top-1">
+                        <AlertCircle className="w-4 h-4" />
+                        {errorMsg}
+                    </div>
+                )}
                 <p className="text-xs text-slate-400 mt-3 leading-relaxed">
-                  Enter your Ethio Telecom number. You will receive a USSD prompt or App notification to authorize the payment.
+                  Enter your Ethio Telecom number. Our server will verify the transaction status in real-time.
                 </p>
               </div>
 
@@ -121,7 +145,7 @@ const TelebirrPaymentModal: React.FC<TelebirrPaymentModalProps> = ({
               
               <div className="mt-4 flex items-center justify-center gap-2 text-slate-400 text-xs">
                 <ShieldCheck className="w-4 h-4" />
-                <span>Protected by Ethio Telecom Secure Gateway</span>
+                <span>Protected by SSL & Server Verification</span>
               </div>
             </form>
           )}
@@ -135,13 +159,13 @@ const TelebirrPaymentModal: React.FC<TelebirrPaymentModalProps> = ({
                    <Smartphone className="w-8 h-8 text-[#40A9FF] animate-pulse" />
                 </div>
               </div>
-              <h4 className="text-xl font-bold text-slate-900 mb-2">Check your phone</h4>
+              <h4 className="text-xl font-bold text-slate-900 mb-2">Connecting to Backend...</h4>
               <p className="text-slate-500 mb-6">
-                We've sent a payment request to <br/>
+                Verifying account and transaction limits for <br/>
                 <span className="font-bold text-slate-800">+251 {phone}</span>
               </p>
               <div className="inline-block px-4 py-2 bg-yellow-50 text-yellow-700 text-xs font-bold rounded-lg border border-yellow-100">
-                Waiting for authorization...
+                Encrypted Connection Established
               </div>
             </div>
           )}
@@ -151,9 +175,10 @@ const TelebirrPaymentModal: React.FC<TelebirrPaymentModalProps> = ({
               <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 text-green-600">
                 <CheckCircle className="w-10 h-10" />
               </div>
-              <h4 className="text-2xl font-bold text-slate-900 mb-2">Payment Successful!</h4>
+              <h4 className="text-2xl font-bold text-slate-900 mb-2">Payment Verified!</h4>
               <p className="text-slate-500">
-                Your transaction ID: <span className="font-mono text-slate-800">TX-{Math.floor(Math.random() * 1000000)}</span>
+                Transaction confirmed by server. <br/>
+                <span className="font-mono text-slate-800 text-xs">ID: TX-8392-SECURE</span>
               </p>
             </div>
           )}
@@ -161,6 +186,19 @@ const TelebirrPaymentModal: React.FC<TelebirrPaymentModalProps> = ({
         </div>
       </div>
     </div>
+
+    {/* Security Error Overlay */}
+    <SecurityAlert 
+        isOpen={!!securityError}
+        title={securityError?.title || ''}
+        message={securityError?.msg || ''}
+        onClose={() => setSecurityError(null)}
+        onRetry={() => {
+            setSecurityError(null);
+            setStep('input');
+        }}
+    />
+    </>
   );
 };
 

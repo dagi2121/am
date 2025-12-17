@@ -1,3 +1,4 @@
+
 import React, { useState, useMemo, useEffect } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
@@ -16,6 +17,7 @@ import BuyerLogin from './components/BuyerLogin';
 import BuyerSignup from './components/BuyerSignup';
 import UserProfile from './components/UserProfile';
 import Sidebar from './components/Sidebar';
+import ContactSellerModal from './components/ContactSellerModal';
 import { TRANSLATIONS } from './constants';
 import { ProductsDB, UserDB } from './services/db';
 import { Product, ViewState } from './types';
@@ -48,6 +50,7 @@ function App() {
   const [chatPrefill, setChatPrefill] = useState('');
   const [showPhone, setShowPhone] = useState(false);
   const [requestSent, setRequestSent] = useState(false);
+  const [isContactSellerOpen, setIsContactSellerOpen] = useState(false);
 
   // User & Seller Session State
   const [userSession, setUserSession] = useState<{
@@ -245,8 +248,7 @@ function App() {
 
   const handleStartChat = () => {
     if (selectedProduct) {
-      setChatPrefill(`Hi, is "${selectedProduct.name}" still available?`);
-      setIsChatOpen(true);
+      setIsContactSellerOpen(true);
     }
   };
 
@@ -362,18 +364,18 @@ function App() {
                   <div className="mb-6">
                       <p className="text-slate-500 text-sm font-medium mb-1">Price</p>
                       <h2 className="text-3xl font-extrabold text-slate-900">ETB {selectedProduct.price.toLocaleString()}</h2>
-                      <div className="mt-2 inline-block bg-green-50 text-green-700 text-xs px-2 py-1 rounded border border-green-100">
+                      <div className="mt-2 inline-block bg-orange-50 text-orange-700 text-xs px-2 py-1 rounded border border-orange-100 font-bold">
                          Market: ETB {selectedProduct.price.toLocaleString()} ~ {(selectedProduct.price * 1.1).toFixed(0)}
                       </div>
                   </div>
-                  
+
                   <button 
                     onClick={handleRequestCallback}
                     disabled={requestSent}
                     className={`w-full py-3 border-2 font-bold rounded-xl transition-all flex items-center justify-center gap-2 ${
                         requestSent 
-                        ? 'bg-green-50 border-green-200 text-green-700 cursor-default'
-                        : 'bg-white border-green-500 text-green-600 hover:bg-green-50'
+                        ? 'bg-orange-50 border-orange-200 text-orange-700 cursor-default'
+                        : 'bg-white border-orange-500 text-orange-600 hover:bg-orange-50'
                     }`}
                   >
                       {requestSent ? <><CheckCircle className="w-5 h-5"/> Request Sent</> : 'Request call back'}
@@ -389,7 +391,7 @@ function App() {
                       <div>
                           <h3 className="font-bold text-slate-900">{selectedProduct.sellerId === 'system' ? 'Addis Market Official' : 'Verified Seller'}</h3>
                           <div className="flex items-center gap-1 text-xs text-slate-500 mt-0.5">
-                             <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                             <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></div>
                              Active now
                           </div>
                       </div>
@@ -401,7 +403,7 @@ function App() {
                         className={`w-full py-3.5 font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 ${
                             showPhone 
                             ? 'bg-slate-900 text-white shadow-slate-900/20' 
-                            : 'bg-green-600 hover:bg-green-700 text-white shadow-green-600/20'
+                            : 'bg-orange-600 hover:bg-orange-700 text-white shadow-orange-600/20'
                         }`}
                       >
                           <Phone className="w-5 h-5" />
@@ -409,7 +411,7 @@ function App() {
                       </button>
                       <button 
                         onClick={handleStartChat}
-                        className="w-full py-3.5 bg-white border-2 border-green-600 text-green-600 hover:bg-green-50 font-bold rounded-xl transition-all flex items-center justify-center gap-2"
+                        className="w-full py-3.5 bg-white border-2 border-orange-600 text-orange-600 hover:bg-orange-50 font-bold rounded-xl transition-all flex items-center justify-center gap-2"
                       >
                           <MessageCircle className="w-5 h-5" />
                           Start chat
@@ -778,7 +780,14 @@ function App() {
         currentSellerName={sellerSession?.name}
         currentSellerId={sellerSession?.id}
       />
-      
+
+      <ContactSellerModal 
+        isOpen={isContactSellerOpen}
+        onClose={() => setIsContactSellerOpen(false)}
+        product={selectedProduct}
+        userSession={userSession}
+      />
+
       <div className="bg-slate-50 pb-12 pt-1">
         <PromoBanner onBecomeSeller={() => setView(ViewState.AUTH_SELECTION)} />
       </div>

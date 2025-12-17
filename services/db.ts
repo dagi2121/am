@@ -1,10 +1,12 @@
-import { Product } from '../types';
+
+import { Product, DirectMessage } from '../types';
 import { MOCK_PRODUCTS, TRENDING_PRODUCTS } from '../constants';
 
 const KEYS = {
   PRODUCTS: 'am_products_v1',
   USERS: 'am_users_v1',
-  ORDERS: 'am_orders_v1'
+  ORDERS: 'am_orders_v1',
+  MESSAGES: 'am_messages_v1'
 };
 
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -70,5 +72,23 @@ export const UserDB = {
   logout: async () => {
     await delay(200);
     localStorage.removeItem(KEYS.USERS);
+  }
+};
+
+export const MessagesDB = {
+  send: async (message: DirectMessage): Promise<void> => {
+    await delay(400);
+    const stored = localStorage.getItem(KEYS.MESSAGES);
+    const messages = stored ? JSON.parse(stored) as DirectMessage[] : [];
+    const updatedMessages = [message, ...messages];
+    localStorage.setItem(KEYS.MESSAGES, JSON.stringify(updatedMessages));
+  },
+
+  getSellerMessages: async (sellerId: string): Promise<DirectMessage[]> => {
+    await delay(300);
+    const stored = localStorage.getItem(KEYS.MESSAGES);
+    if (!stored) return [];
+    const messages = JSON.parse(stored) as DirectMessage[];
+    return messages.filter(m => m.sellerId === sellerId);
   }
 };

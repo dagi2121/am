@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { X, Store, CheckCircle, Loader2, Package, Check, Shield, Zap, Lock, LogIn, Crown, Sparkles, ChevronDown } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { X, Store, CheckCircle, Loader2, Package, Check, Shield, Zap, Lock, LogIn, Crown, Sparkles, ChevronDown, Upload, Image as ImageIcon } from 'lucide-react';
 import { Product } from '../types';
 import PaymentModal from './PaymentModal';
 
@@ -43,6 +43,8 @@ const SellerModal: React.FC<SellerModalProps> = ({
   const [category, setCategory] = useState('Electronics');
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=1000&auto=format&fit=crop');
+  
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -139,6 +141,17 @@ const SellerModal: React.FC<SellerModalProps> = ({
     }, 1000);
   };
 
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImageUrl(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleListProduct = (e: React.FormEvent) => {
     e.preventDefault();
     const newProduct: Product = {
@@ -160,6 +173,7 @@ const SellerModal: React.FC<SellerModalProps> = ({
     setProductName('');
     setPrice('');
     setDescription('');
+    setImageUrl('https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=1000&auto=format&fit=crop');
   };
 
   // Pricing Data for rendering
@@ -507,16 +521,49 @@ const SellerModal: React.FC<SellerModalProps> = ({
                 </div>
 
                 <div>
-                   <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">Image URL</label>
-                   <div className="flex gap-2">
-                     <input 
-                        type="text" 
-                        value={imageUrl}
-                        onChange={(e) => setImageUrl(e.target.value)}
-                        className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs"
-                     />
-                     <div className="w-10 h-10 rounded bg-slate-100 overflow-hidden flex-shrink-0">
-                        <img src={imageUrl} alt="" className="w-full h-full object-cover" />
+                   <label className="block text-xs font-semibold text-slate-500 uppercase mb-2">Product Image</label>
+                   
+                   <div className="flex flex-col gap-3">
+                     {/* Image Preview & Action Area */}
+                     <div 
+                        onClick={() => fileInputRef.current?.click()}
+                        className="relative w-full aspect-video rounded-xl border-2 border-dashed border-slate-300 hover:border-orange-500 hover:bg-orange-50 transition-all cursor-pointer flex flex-col items-center justify-center overflow-hidden group"
+                     >
+                        {imageUrl && imageUrl.startsWith('data:') ? (
+                            <>
+                                <img src={imageUrl} alt="Preview" className="w-full h-full object-cover" />
+                                <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <span className="text-white font-bold flex items-center gap-2"><Upload className="w-4 h-4"/> Change Photo</span>
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <div className="p-3 bg-slate-100 rounded-full mb-2 group-hover:bg-white group-hover:text-orange-500 transition-colors">
+                                    {imageUrl ? <img src={imageUrl} className="w-full h-full object-cover rounded-full" /> : <Upload className="w-6 h-6 text-slate-400" />}
+                                </div>
+                                <p className="text-sm font-bold text-slate-600 group-hover:text-orange-600">Click to upload image</p>
+                                <p className="text-xs text-slate-400">SVG, PNG, JPG or GIF (max. 2MB)</p>
+                            </>
+                        )}
+                        <input 
+                            type="file" 
+                            ref={fileInputRef}
+                            className="hidden"
+                            accept="image/*"
+                            onChange={handleImageUpload}
+                        />
+                     </div>
+
+                     {/* URL Fallback */}
+                     <div className="flex items-center gap-2">
+                        <span className="text-xs text-slate-400 font-bold uppercase">OR</span>
+                        <input 
+                            type="text" 
+                            value={imageUrl}
+                            onChange={(e) => setImageUrl(e.target.value)}
+                            placeholder="Paste image URL..."
+                            className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none"
+                        />
                      </div>
                    </div>
                 </div>

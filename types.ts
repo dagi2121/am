@@ -1,3 +1,4 @@
+
 export interface Product {
   id: string;
   name: string;
@@ -35,6 +36,19 @@ export interface Review {
   rating: number;
   comment: string;
   date: string;
+}
+
+export interface DirectMessage {
+  id: string;
+  productId: string;
+  productName: string;
+  productImage: string;
+  buyerName: string;
+  buyerContact: string; // Email or Phone
+  sellerId: string;
+  content: string;
+  timestamp: string;
+  isRead: boolean;
 }
 
 export enum ViewState {
