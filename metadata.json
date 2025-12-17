@@ -1,0 +1,9 @@
+{
+  "name": "Copy of Addis-market",
+  "description": "Addis-market: A premium AI-powered Ethiopian e-commerce experience featuring traditional products, smart visual search, and a Gemini-backed shopping assistant.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ]
+}
